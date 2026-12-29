@@ -67,8 +67,9 @@ object PlatterThemeRuntime {
             if (!raw.has("x") || !raw.has("y")) { warnings += "Layer $i is missing x/y"; continue }
             val x = raw.optDouble("x", Double.NaN).toFloat()
             val y = raw.optDouble("y", Double.NaN).toFloat()
-            val w = raw.optDouble("width", 0.0).toFloat()
-            val h = raw.optDouble("height", 0.0).toFloat()
+            val defaultTextSize = raw.optJSONObject("font")?.optDouble("size", 12.0) ?: 12.0
+            val w = raw.optDouble("width", if (type == "text") (cw - x).toDouble() else 0.0).toFloat()
+            val h = raw.optDouble("height", if (type == "text") defaultTextSize * 1.6 else 0.0).toFloat()
             if (!x.isFinite() || !y.isFinite() || !w.isFinite() || !h.isFinite() ||
                 kotlin.math.abs(x) > 16384 || kotlin.math.abs(y) > 16384 || w < 0 || h < 0 || w > 8192 || h > 8192) {
                 warnings += "Layer $i has invalid geometry"; continue
@@ -91,7 +92,7 @@ object PlatterThemeRuntime {
             assetPaths.forEach { path ->
                 val asset = safeAsset(root, path)
                 if (!asset.isFile) warnings += "Layer $i asset missing: $path"
-                else if (asset.extension.equals("svg", true)) partial += "SVG"
+                
             }
             if (raw.has("reflect")) partial += "reflection"
             if (raw.optString("visible") in setOf("playing", "stopped")) partial += "visibility state"

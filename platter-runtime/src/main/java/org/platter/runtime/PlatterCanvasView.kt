@@ -24,6 +24,7 @@ class PlatterCanvasView(context: Context) : View(context) {
     private var offsetX = 0f
     private var offsetY = 0f
     private var activeSeek: PlatterLayer? = null
+    private var pressedButton: PlatterLayer? = null
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
@@ -106,13 +107,14 @@ class PlatterCanvasView(context: Context) : View(context) {
         } else shown
         raw.optJSONObject("shadow")?.let { paint.setShadowLayer(2f, it.optDouble("dx", 0.0).toFloat(), it.optDouble("dy", 0.0).toFloat(), parseColor(it.optString("color"))) }
         val fm = paint.fontMetrics
+        val textBox = if (r.height() <= 0f) RectF(r.left, r.top, r.right, r.top + paint.textSize * 1.6f) else r
         val baseline = when (raw.optString("valign")) {
-            "top" -> r.top - fm.ascent
-            "bottom" -> r.bottom - fm.descent
-            else -> r.centerY() - (fm.ascent + fm.descent) / 2f
+            "top", "" -> textBox.top - fm.ascent
+            "bottom" -> textBox.bottom - fm.descent
+            else -> textBox.centerY() - (fm.ascent + fm.descent) / 2f
         }
         canvas.save()
-        if (r.width() > 0 && r.height() > 0) canvas.clipRect(r)
+        if (textBox.width() > 0 && textBox.height() > 0) canvas.clipRect(textBox)
         canvas.drawText(text, x, baseline, paint)
         canvas.restore()
         paint.clearShadowLayer()
@@ -123,7 +125,11 @@ class PlatterCanvasView(context: Context) : View(context) {
         val stateName = if (action == "play_pause" && nowPlaying.playing) "playing" else "default"
         val state = l.raw.optJSONObject("states")?.optJSONObject(stateName)
             ?: l.raw.optJSONObject("states")?.optJSONObject("default")
-        val image = state?.optString("normal").orEmpty()
+        val stateImage = when {
+            pressedButton === l -> state?.optString("pressed")
+            else -> null
+        }
+        val image = (stateImage?.takeIf { it.isNotBlank() && it != "null" } ?: state?.optString("normal")).orEmpty()
         if (image.isNotBlank() && image != "null") drawAsset(canvas, t, image, r)
         else {
             paint.color = Color.WHITE
@@ -210,14 +216,19 @@ class PlatterCanvasView(context: Context) : View(context) {
         if (event.action == MotionEvent.ACTION_DOWN) {
             activeSeek = t.layers.lastOrNull { it.type == "seekbar" && hit(it, x, y) }
             if (activeSeek != null) { seekAt(activeSeek!!, x, y); return true }
-            return t.layers.any { it.type == "button" && hit(it, x, y) }
+            pressedButton = t.layers.asReversed().firstOrNull { it.type == "button" && hit(it, x, y) }
+            if (pressedButton != null) { invalidate(); return true }
+            return false
         }
         if (event.action == MotionEvent.ACTION_MOVE && activeSeek != null) { seekAt(activeSeek!!, x, y); return true }
         if (event.action == MotionEvent.ACTION_UP) {
             val seek = activeSeek
             activeSeek = null
             if (seek != null) { seekAt(seek, x, y); return true }
-            val layer = t.layers.asReversed().firstOrNull { it.type == "button" && hit(it, x, y) } ?: return true
+            val layer = pressedButton
+            pressedButton = null
+            invalidate()
+            if (layer == null || !hit(layer, x, y)) return true
             when (layer.action) {
                 "previous" -> actionSink?.perform(PlatterAction.PREVIOUS)
                 "next" -> actionSink?.perform(PlatterAction.NEXT)

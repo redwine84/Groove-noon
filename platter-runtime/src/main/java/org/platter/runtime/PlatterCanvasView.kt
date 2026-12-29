@@ -195,7 +195,7 @@ class PlatterCanvasView(context: Context) : View(context) {
         val file = runCatching { PlatterThemeRuntime.safeAsset(t.folder, path) }.getOrNull() ?: return
         if (!file.isFile || file.length() > 12L * 1024 * 1024) return
         if (file.extension.equals("svg", true)) {
-            val svg = svgCache[file.absolutePath] ?: runCatching { SVG.getFromFile(file).also { svgCache[file.absolutePath] = it } }.getOrNull() ?: return
+            val svg = svgCache[file.absolutePath] ?: runCatching { file.inputStream().use { SVG.getFromInputStream(it) }.also { svgCache[file.absolutePath] = it } }.getOrNull() ?: return
             canvas.save()
             if (round > 0) {
                 val clip = Path().apply { addRoundRect(rect, round, round, Path.Direction.CW) }

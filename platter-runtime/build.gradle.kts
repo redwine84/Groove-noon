@@ -13,3 +13,7 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
 }
+
+dependencies {
+    implementation("com.caverock:androidsvg-aar:1.4")
+}

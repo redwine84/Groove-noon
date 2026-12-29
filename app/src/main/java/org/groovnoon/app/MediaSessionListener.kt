@@ -1,6 +1,7 @@
 package org.groovnoon.app
 
 import android.content.ComponentName
+import android.graphics.Bitmap
 import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.PlaybackState
@@ -20,7 +21,8 @@ data class NowPlaying(
     val track: String = "",
     val year: String = "",
     val positionMs: Long = 0L,
-    val durationMs: Long = 0L
+    val durationMs: Long = 0L,
+    val artwork: Bitmap? = null
 )
 
 object MediaSessionBridge {
@@ -48,7 +50,8 @@ object MediaSessionBridge {
             track = m?.getLong(MediaMetadata.METADATA_KEY_TRACK_NUMBER)?.toString().orEmpty(),
             year = m?.getLong(MediaMetadata.METADATA_KEY_YEAR)?.toString().orEmpty(),
             positionMs = c.playbackState?.position ?: 0L,
-            durationMs = m?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L
+            durationMs = m?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L,
+            artwork = m?.getBitmap(MediaMetadata.METADATA_KEY_ART) ?: m?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
         )
     }
 

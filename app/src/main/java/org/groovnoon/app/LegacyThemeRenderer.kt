@@ -54,7 +54,8 @@ fun LegacyThemeRenderer(theme: ImportedTheme, now: NowPlaying, modifier: Modifie
                 player = now.packageName.orEmpty(),
                 positionMs = now.positionMs,
                 durationMs = now.durationMs,
-                playing = now.playing
+                playing = now.playing,
+                artwork = now.artwork
             )
             view.actionSink = sink
         },

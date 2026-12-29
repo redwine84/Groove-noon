@@ -63,12 +63,20 @@ class PlatterCanvasView(context: Context) : View(context) {
     }
 
     private fun drawArtwork(canvas: Canvas, r: RectF, raw: JSONObject) {
-        paint.color = 0xFF34313D.toInt()
         val round = raw.optDouble("round", 0.0).toFloat()
-        canvas.drawRoundRect(r, round, round, paint)
-        paint.color = Color.WHITE
-        paint.textSize = min(r.width(), r.height()) * .28f
-        canvas.drawText("♪", r.centerX() - paint.textSize * .2f, r.centerY() + paint.textSize * .35f, paint)
+        val artwork = nowPlaying.artwork
+        if (artwork != null && !artwork.isRecycled) {
+            val save = canvas.save()
+            if (round > 0) canvas.clipPath(Path().apply { addRoundRect(r, round, round, Path.Direction.CW) })
+            canvas.drawBitmap(artwork, null, r, paint)
+            canvas.restoreToCount(save)
+        } else {
+            paint.color = 0xFF34313D.toInt()
+            canvas.drawRoundRect(r, round, round, paint)
+            paint.color = Color.WHITE
+            paint.textSize = min(r.width(), r.height()) * .28f
+            canvas.drawText("♪", r.centerX() - paint.textSize * .2f, r.centerY() + paint.textSize * .35f, paint)
+        }
     }
 
     private fun drawText(canvas: Canvas, l: PlatterLayer, r: RectF) {

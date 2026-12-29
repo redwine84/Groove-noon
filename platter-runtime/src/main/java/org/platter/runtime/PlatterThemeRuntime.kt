@@ -2,6 +2,7 @@ package org.platter.runtime
 
 import org.json.JSONArray
 import org.json.JSONObject
+import android.graphics.Bitmap
 import java.io.File
 
 data class PlatterTheme(
@@ -30,7 +31,7 @@ data class PlatterNowPlaying(
     val title: String = "", val artist: String = "", val album: String = "",
     val genre: String = "", val track: String = "", val year: String = "",
     val player: String = "", val positionMs: Long = 0L, val durationMs: Long = 0L,
-    val playing: Boolean = false
+    val playing: Boolean = false, val artwork: Bitmap? = null
 )
 
 object PlatterThemeRuntime {
@@ -95,7 +96,6 @@ object PlatterThemeRuntime {
                 
             }
             if (raw.has("reflect")) partial += "reflection"
-            if (raw.optString("visible") in setOf("playing", "stopped")) partial += "visibility state"
             if (type == "text" && raw.optJSONObject("overflow")?.optString("mode") == "scroll") partial += "scrolling text"
             if (type == "image" && raw.has("mask")) partial += "image masks"
             if (type == "button" && raw.optJSONObject("states")?.toString()?.contains("\"hover\"") == true) partial += "hover states"

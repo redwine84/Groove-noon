@@ -29,7 +29,8 @@ fun LegacyThemeRenderer(theme: ImportedTheme, now: NowPlaying, modifier: Modifie
                     PlatterAction.PREVIOUS -> MediaSessionBridge.previous()
                     PlatterAction.NEXT -> MediaSessionBridge.next()
                     PlatterAction.PLAY_PAUSE -> MediaSessionBridge.playPause()
-                    PlatterAction.SEEK -> Unit
+                    PlatterAction.SEEK -> positionMs?.let { MediaSessionBridge.seekTo(it) }
+                    PlatterAction.MUTE, PlatterAction.QUIT -> Unit
                 }
             }
         }
@@ -46,6 +47,13 @@ fun LegacyThemeRenderer(theme: ImportedTheme, now: NowPlaying, modifier: Modifie
             view.nowPlaying = PlatterNowPlaying(
                 title = now.title,
                 artist = now.artist,
+                album = now.album,
+                genre = now.genre,
+                track = now.track,
+                year = now.year,
+                player = now.packageName.orEmpty(),
+                positionMs = now.positionMs,
+                durationMs = now.durationMs,
                 playing = now.playing
             )
             view.actionSink = sink

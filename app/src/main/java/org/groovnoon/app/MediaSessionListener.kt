@@ -14,7 +14,13 @@ data class NowPlaying(
     val artist: String = "Start music in another app",
     val packageName: String? = null,
     val playing: Boolean = false,
-    val connected: Boolean = false
+    val connected: Boolean = false,
+    val album: String = "",
+    val genre: String = "",
+    val track: String = "",
+    val year: String = "",
+    val positionMs: Long = 0L,
+    val durationMs: Long = 0L
 )
 
 object MediaSessionBridge {
@@ -36,7 +42,13 @@ object MediaSessionBridge {
                 ?: m?.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST) ?: "Unknown artist",
             packageName = c.packageName,
             playing = p == PlaybackState.STATE_PLAYING,
-            connected = true
+            connected = true,
+            album = m?.getString(MediaMetadata.METADATA_KEY_ALBUM).orEmpty(),
+            genre = m?.getString(MediaMetadata.METADATA_KEY_GENRE).orEmpty(),
+            track = m?.getLong(MediaMetadata.METADATA_KEY_TRACK_NUMBER)?.toString().orEmpty(),
+            year = m?.getLong(MediaMetadata.METADATA_KEY_YEAR)?.toString().orEmpty(),
+            positionMs = c.playbackState?.position ?: 0L,
+            durationMs = m?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L
         )
     }
 
@@ -49,6 +61,7 @@ object MediaSessionBridge {
     }
     fun next() { controller?.transportControls?.skipToNext() }
     fun previous() { controller?.transportControls?.skipToPrevious() }
+    fun seekTo(positionMs: Long) { controller?.transportControls?.seekTo(positionMs.coerceAtLeast(0L)) }
 }
 
 class MediaSessionListener : NotificationListenerService() {

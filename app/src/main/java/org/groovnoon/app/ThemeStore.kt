@@ -34,7 +34,7 @@ object ThemeStore {
             while (true) {
                 val entry = zip.nextEntry ?: break
                 if (entry.isDirectory) continue
-                val name = entry.name.replace('\\\\', '/')
+                val name = entry.name.replace('\\', '/')
                 if (name.startsWith("/") || name.split('/').any { it == ".." || it.isEmpty() }) {
                     throw IllegalArgumentException("Unsafe path in ZIP: $name")
                 }

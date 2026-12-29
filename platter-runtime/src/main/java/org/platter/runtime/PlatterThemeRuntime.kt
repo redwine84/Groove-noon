@@ -110,7 +110,7 @@ object PlatterThemeRuntime {
     }
 
     fun safeAsset(folder: File, relativePath: String): File {
-        require(relativePath.isNotBlank() && !relativePath.startsWith("/") && relativePath.any { it.code == 0 })
+        require(relativePath.isNotBlank() && !relativePath.startsWith("/") && !relativePath.any { it.code == 0 })
         val root = folder.canonicalFile
         val candidate = File(root, relativePath).canonicalFile
         require(candidate.path.startsWith(root.path + File.separator)) { "Asset escapes theme folder: $relativePath" }

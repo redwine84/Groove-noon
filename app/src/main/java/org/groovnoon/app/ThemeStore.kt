@@ -41,7 +41,7 @@ object ThemeStore {
             ZipInputStream(input).use { zip ->
                 while (true) {
                     val entry = zip.nextEntry ?: break
-                    val name = entry.name.replace('\\\\', '/')
+                    val name = entry.name.replace('\\', '/')
                     if (entry.isDirectory) {
                         require(isSafeRelativePath(name.trimEnd('/'))) { "Unsafe ZIP directory: $name" }
                         continue
@@ -99,7 +99,7 @@ object ThemeStore {
 
     private fun isSafeRelativePath(path: String): Boolean {
         if (path.isBlank() || path.startsWith("/") || path.startsWith("\\\\")) return false
-        if (path.contains(':') || path.any { it == '\\u0000' }) return false
+        if (path.contains(':') || path.any { it.code == 0 }) return false
         return path.split('/').all { it.isNotBlank() && it != "." && it != ".." }
     }
 

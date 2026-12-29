@@ -11,6 +11,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -62,7 +64,7 @@ class MainActivity : ComponentActivity() {
             )) {
                 Surface(Modifier.fillMaxSize(), color = Ink) {
                     Column(
-                        Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 22.dp),
+                        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 22.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -106,7 +108,7 @@ class MainActivity : ComponentActivity() {
                             Text("Supports the upstream platter-theme/0 format. Imported themes are not redistributed by this app.", color = Muted, fontSize = 11.sp)
                         }
 
-                        Spacer(Modifier.weight(1f))
+                        Spacer(Modifier.height(4.dp))
                         Button(
                             onClick = { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) },
                             modifier = Modifier.fillMaxWidth(),

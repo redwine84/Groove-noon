@@ -22,7 +22,7 @@ class PlatterCanvasView(context: Context) : View(context) {
         set(value) { field = value; invalidate() }
     var actionSink: PlatterActionSink? = null
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-    private val bitmapCache = ConcurrentHashMap<String, Bitmap?>()
+    private val bitmapCache = ConcurrentHashMap<String, Bitmap>()
     private var scale = 1f
     private var offsetX = 0f
     private var offsetY = 0f
@@ -117,7 +117,9 @@ class PlatterCanvasView(context: Context) : View(context) {
     private fun drawAsset(canvas: Canvas, t: PlatterTheme, path: String, rect: RectF) {
         val file = runCatching { PlatterThemeRuntime.safeAsset(t.folder, path) }.getOrNull() ?: return
         if (!file.isFile || file.length() > 12L * 1024 * 1024) return
-        val bitmap = bitmapCache.getOrPut(file.absolutePath) { runCatching { BitmapFactory.decodeFile(file.absolutePath) }.getOrNull() } ?: return
+        val bitmap = bitmapCache[file.absolutePath] ?: runCatching {
+            BitmapFactory.decodeFile(file.absolutePath)?.also { bitmapCache[file.absolutePath] = it }
+        }.getOrNull() ?: return
         paint.alpha = 255
         canvas.drawBitmap(bitmap, null, rect, paint)
     }

@@ -83,8 +83,10 @@ object PlatterThemeRuntime {
         val unsupported = linkedSetOf<String>()
         val warnings = mutableListOf<String>()
         for (i in 0 until rawLayers.length()) {
-            val raw = rawLayers.optJSONObject(i) ?: run {
-                warnings += "Layer $i is not an object"; continue
+            val raw = rawLayers.optJSONObject(i)
+            if (raw == null) {
+                warnings += "Layer $i is not an object"
+                continue
             }
             val type = raw.optString("type", "unknown")
             val x = raw.optDouble("x", 0.0).toFloat()
